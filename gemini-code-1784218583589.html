@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ride Safe | Smart Rideshare & Safety Hub</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --text-color: #333;
+            --bg-color: #f4f6f8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+
+        header h1 { margin-bottom: 0.5rem; }
+
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* App Mockup Panel */
+        .app-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .app-header {
+            background: #111;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .app-body {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #1a252f; }
+
+        /* Fare Output Screen */
+        .fare-breakdown {
+            background: #f8f9fa;
+            border: 1px dashed #ccc;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .fare-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .total-row {
+            border-top: 2px solid #ccc;
+            padding-top: 0.5rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Verification Screen Popups */
+        .hidden { display: none; }
+        
+        .safety-checklist {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-item {
+            margin: 0.8rem 0;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .checkbox-item input {
+            width: auto;
+            margin-right: 10px;
+            margin-top: 5px;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .info-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #777;
+            border-top: 1px solid #ddd;
+            margin-top: 4rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Ride Safe & Verify</h1>
+        <p>Calculate your trip fare and practice safe pickup protocols.</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- LEFT: Interactive Rideshare Simulator App -->
+        <div class="app-panel">
+            <div class="app-header">🚖 SAFESHIP APP MOCKUP</div>
+            <div class="app-body">
+                
+                <!-- STEP 1: Ride Request Form -->
+                <div id="step-request">
+                    <div class="form-group">
+                        <label>Pickup Location</label>
+                        <input type="text" id="pickup" value="123 Main Street" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <input type="text" id="destination" value="Downtown Central Station" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Estimated Distance (Miles)</label>
+                        <input type="number" id="distance" value="5" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Ride Tier</label>
+                        <select id="tier">
+                            <option value="economy">Economy ($1.20/mi)</option>
+                            <option value="comfort">Comfort Premium ($1.60/mi)</option>
+                        </select>
+                    </div>
+                    <button onclick="estimateRide()">Calculate & Request Ride</button>
+                </div>
+
+                <!-- STEP 2: Safety Verification & Match Info -->
+                <div id="step-verify" class="hidden">
+                    <h3 style="margin-bottom: 0.5rem; color: var(--accent-color);">🚨 Driver Arriving! Verify Vehicle:</h3>
+                    
+                    <div class="safety-checklist">
+                        <p><strong>Do not enter</strong> until you check off these standard match indicators:</p>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="check-plate" onchange="checkVerification()">
+                            <label for="check-plate">License Plate Matches: <strong>7XYZ99</strong></label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="check-car" onchange="checkVerification()">
+                            <label for="check-car">Car Matches: <strong>Silver Toyota Camry</strong></label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="check-ask" onchange="checkVerification()">
+                            <label for="check-ask">I asked "Who are you picking up?" and they correctly said my name.</label>
+                        </div>
+                    </div>
+
+                    <div id="payment-box" class="hidden">
+                        <div class="form-group">
+                            <label>Select Simulated Payment Method</label>
+                            <select id="pay-method">
+                                <option value="Credit Card">Mock Visa (•••• 4321)</option>
+                                <option value="Digital Wallet">Mock Digital Wallet</option>
+                            </select>
+                        </div>
+                        <div class="fare-breakdown" style="margin-bottom: 1rem;">
+                            <div class="fare-row total-row">
+                                <span>Total to Pay:</span>
+                                <span id="final-price">$0.00</span>
+                            </div>
+                        </div>
+                        <button style="background: var(--success-color);" onclick="processPayment()">Authorize Payment & End Trip</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Complete -->
+                <div id="step-complete" class="hidden" style="text-align: center; padding: 2rem 0;">
+                    <span style="font-size: 3rem;">✅</span>
+                    <h3 style="color: var(--success-color); margin: 1rem 0;">Ride Successfully Completed!</h3>
+                    <p>You stayed safe by properly verifying your ride parameters before getting into a stranger's vehicle.</p>
+                    <button style="margin-top: 1.5rem; background: #777;" onclick="resetApp()">Simulate Another Ride</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RIGHT: Educational Safety Context -->
+        <div class="info-panel">
+            <h2>Why This Logic Matters</h2>
+            <p style="margin-bottom: 1.5rem; color: #555;">Real rideshare data flows seamlessly through secure networks. Strangers cannot spoof app matches if you follow protocol.</p>
+            
+            <div class="info-card">
+                <h3>The Pricing Algorithm</h3>
+                <p>Real-world apps calculate cost using basic mathematics: <code>Base Rate + (Distance × Rate) + Fees</code>. This simulator maps that behavior directly inside your browser.</p>
+            </div>
+
+            <div class="info-card">
+                <h3>The Verification Gate</h3>
+                <p>Notice how our demo layout literally <strong>blocks the payment and trip completion</strong> screens until you check the physical metrics of the car. Make this a real-world habit!</p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Public Safety Interactive Hub. Ready for GitHub Pages deploy.</p>
+    </footer>
+
+    <!-- INTERACTIVE APP LOGIC SCRIPT -->
+    <script>
+        let calculatedTotal = 0;
+
+        function estimateRide() {
+            const distance = parseFloat(document.getElementById('distance').value) || 0;
+            const tier = document.getElementById('tier').value;
+            
+            // Core Pricing Fundamentals Setup
+            let baseRate = 2.50;
+            let perMileRate = (tier === 'economy') ? 1.20 : 1.60;
+            let bookingFee = 3.00;
+            
+            // Formula Calculation
+            calculatedTotal = baseRate + (distance * perMileRate) + bookingFee;
+            
+            // Update Text strings
+            document.getElementById('final-price').innerText = `$${calculatedTotal.toFixed(2)}`;
+            
+            // Shift View to Verification panel
+            document.getElementById('step-request').classList.add('hidden');
+            document.getElementById('step-verify').classList.remove('hidden');
+        }
+
+        function checkVerification() {
+            const plateCheck = document.getElementById('check-plate').checked;
+            const carCheck = document.getElementById('check-car').checked;
+            const askCheck = document.getElementById('check-ask').checked;
+            
+            const paymentBox = document.getElementById('payment-box');
+            
+            // Only reveal payment gateway if safety steps pass successfully
+            if (plateCheck && carCheck && askCheck) {
+                paymentBox.classList.remove('hidden');
+            } else {
+                paymentBox.classList.add('hidden');
+            }
+        }
+
+        function processPayment() {
+            // Shift to success completion panel
+            document.getElementById('step-verify').classList.add('hidden');
+            document.getElementById('step-complete').classList.remove('hidden');
+        }
+
+        function resetApp() {
+            // Uncheck boxes and clear forms
+            document.getElementById('check-plate').checked = false;
+            document.getElementById('check-car').checked = false;
+            document.getElementById('check-ask').checked = false;
+            document.getElementById('payment-box').classList.add('hidden');
+            
+            // Toggle visibility screens back to initial state
+            document.getElementById('step-complete').classList.add('hidden');
+            document.getElementById('step-request').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
